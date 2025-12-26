@@ -1,36 +1,49 @@
 package com.example.hogwarts.demo.service;
 
 import com.example.hogwarts.demo.model.Faculty;
+import com.example.hogwarts.demo.repository.FacultyRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.Collection;
 import java.util.HashMap;
 
+@Service
 public class FacultyService {
-    private final HashMap<Long, Faculty> facultys = new HashMap<>();  // ← students → faculty
-    private long lastId = 0;
+
+    private final FacultyRepository facultyRepository;
+
+    public FacultyService(FacultyRepository facultyRepository) { // @Autowired не обязателен
+        this.facultyRepository = facultyRepository;
+    }
 
     public Faculty createFaculty(Faculty faculty) {
-        faculty.setId(++lastId);
-        this.facultys.put(faculty.getId(), faculty);
-        return faculty;
+        return facultyRepository.save(faculty);
     }
 
     public Faculty findFaculty(long id) {
-        return facultys.get(id);
+        return facultyRepository.findById(id).orElse(null);
     }
 
     public Faculty editFaculty(Faculty faculty) {
-        if (facultys.containsKey(faculty.getId()))
+        if (!facultyRepository.existsById(faculty.getId())) {
             return null;
-        facultys.put(faculty.getId(), faculty);
-        return faculty;
+        }
+        return facultyRepository.save(faculty);
     }
 
     public Faculty deleteFaculty(long id) {
-        return facultys.remove(id);
+        Faculty faculty = findFaculty(id);
+        if (faculty != null) {
+            facultyRepository.deleteById(id);
+        }
+        return faculty;
     }
 
     public Collection<Faculty> getAllFaculty() {
-        return facultys.values();
+        return facultyRepository.findAll();
+    }
+
+    public Collection<Faculty> findByColor(String color) {
+        return facultyRepository.findByColorIgnoreCase(color);
     }
 }
