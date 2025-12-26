@@ -33,13 +33,13 @@ public class StudentController {
     }
 
     @PostMapping()  // POST http://localhost:8080/students
-    public Student createStudent(@RequestBody Student book) {
-        return studentService.createStudent(book);
+    public Student createStudent(@RequestBody Student student) {
+        return studentService.createStudent(student);
     }
 
     @PutMapping  // PUT http://localhost:8080/students
-    public ResponseEntity<Student> editStudent(@RequestBody Student book) {
-        Student foundStudent = studentService.editStudent(book);
+    public ResponseEntity<Student> editStudent(@RequestBody Student student) {
+        Student foundStudent = studentService.editStudent(student);
         if (foundStudent == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
@@ -47,8 +47,14 @@ public class StudentController {
     }
 
     @DeleteMapping("/{id}")  // DELETE http://localhost:8080/students/23
-    public ResponseEntity deleteBook(@PathVariable Long id) {
+    public ResponseEntity deleteStudent(@PathVariable Long id) {
         studentService.deleteStudent(id);
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/age/{age}")      // GET http://localhost:8080/students/age/20
+    public Collection<Student> getStudentsByAge(@PathVariable int age) {
+        return studentService.findByAge(age);
+    }
+
 }

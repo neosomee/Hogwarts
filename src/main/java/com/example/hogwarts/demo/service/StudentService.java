@@ -1,39 +1,44 @@
 package com.example.hogwarts.demo.service;
 
 import com.example.hogwarts.demo.model.Student;
+import com.example.hogwarts.demo.repository.StudentRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.Collection;
-import java.util.HashMap;
 
+@Service
 public class StudentService {
-    private final HashMap<Long, Student> students = new HashMap<>();
-    private long lastId = 0;
+
+    private final StudentRepository studentRepository;
+
+    public StudentService(StudentRepository studentRepository) { // @Autowired тоже можно
+        this.studentRepository = studentRepository;
+    }
 
     public Student createStudent(Student student) {
-        student.setId(++lastId);
-        students.put(student.getId(), student);
-        return student;
+        return studentRepository.save(student);
     }
 
     public Student findStudent(Long id) {
-        return students.get(id);
+        return studentRepository.findById(id).orElse(null);
     }
 
     public Student editStudent(Student student) {
-        if (students.containsKey(student.getId())) {
-            students.put(student.getId(), student);
-            return student;
+        if (!studentRepository.existsById(student.getId())) {
+            return null;
         }
-        return null;
+        return studentRepository.save(student);
     }
 
     public void deleteStudent(Long id) {
-        students.remove(id);
+        studentRepository.deleteById(id);
     }
-
 
     public Collection<Student> getAllStudents() {
-        return students.values();
+        return studentRepository.findAll();
+    }
+
+    public Collection<Student> findByAge(int age) {
+        return studentRepository.findByAge(age);
     }
 }
-
