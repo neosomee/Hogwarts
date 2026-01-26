@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
+import java.util.List;
 
 @RestController
 @RequestMapping("/facultys")
@@ -57,4 +58,8 @@ public class FacultyController {
         return facultyService.findByColor(color);
     }
 
+    @GetMapping("/color/{color}")   // GET http://localhost:8080/facultys/color/red
+    public List<Faculty> findByNameContainingIgnoreCaseOrColorContatiningIgnoreCase(@PathVariable String name, String color) {
+        return facultyService.findByNameContainingIgnoreCaseOrColorContainingIgnoreCase(name, color);
+    }
 }
