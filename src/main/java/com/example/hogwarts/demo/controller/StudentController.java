@@ -57,4 +57,8 @@ public class StudentController {
         return studentService.findByAge(age);
     }
 
+    @GetMapping("/age{age}")
+    public Collection<Student> getStudentsByAgeBetween(@PathVariable int age1, @PathVariable int age2) {
+        return studentService.findByAgeBetween(age1, age2);
+    }
 }
