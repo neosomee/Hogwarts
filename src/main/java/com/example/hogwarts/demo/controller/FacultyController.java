@@ -53,13 +53,16 @@ public class FacultyController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/color/{color}")   // GET http://localhost:8080/facultys/color/green
+    @GetMapping("/color/{color}")
     public Collection<Faculty> getFacultiesByColor(@PathVariable String color) {
         return facultyService.findByColor(color);
     }
 
-    @GetMapping("/color/{color}")   // GET http://localhost:8080/facultys/color/red
-    public List<Faculty> findByNameContainingIgnoreCaseOrColorContatiningIgnoreCase(@PathVariable String name, String color) {
+    @GetMapping("/search")
+    public List<Faculty> findByNameContainingIgnoreCaseOrColorContatiningIgnoreCase(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String color) {
         return facultyService.findByNameContainingIgnoreCaseOrColorContainingIgnoreCase(name, color);
     }
+
 }
