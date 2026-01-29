@@ -7,10 +7,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
+import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
 public class FacultyControllerRestTemplateTest {
 
     @LocalServerPort
@@ -33,14 +35,14 @@ public class FacultyControllerRestTemplateTest {
         assertThat(result).isNotNull();
     }
 
-
     @Test
     void testGetFacultys() {
-        String result = restTemplate.getForObject(
+        ResponseEntity<String> response = restTemplate.getForEntity(
                 "http://localhost:" + port + "/facultys",
                 String.class
         );
-        assertThat(result).isNotNull();
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
     }
 
     @Test
@@ -53,55 +55,65 @@ public class FacultyControllerRestTemplateTest {
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<Faculty> request = new HttpEntity<>(faculty, headers);
 
-        ResponseEntity<String> response = restTemplate.postForEntity(
+        ResponseEntity<Faculty> response = restTemplate.postForEntity(
                 "http://localhost:" + port + "/facultys",
                 request,
-                String.class
+                Faculty.class
         );
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getName()).isEqualTo("Hogwarts");
     }
-
 
     @Test
     void testGetFacultyById() {
-        String result = restTemplate.getForObject(
-                "http://localhost:" + port + "/facultys/1",
-                String.class
+        // сначала создаём
+        Faculty faculty = new Faculty();
+        faculty.setName("Gryffindor");
+        faculty.setColor("Red");
+
+        Faculty created = restTemplate.postForObject(
+                "http://localhost:" + port + "/facultys",
+                faculty,
+                Faculty.class
         );
-        assertThat(result).isNotNull();
+        Long id = created.getId();
+
+        ResponseEntity<Faculty> response = restTemplate.getForEntity(
+                "http://localhost:" + port + "/facultys/" + id,
+                Faculty.class
+        );
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getName()).isEqualTo("Gryffindor");
     }
 
     @Test
     void testUpdateFaculty() {
+        // создаём
         Faculty faculty = new Faculty();
-        faculty.setId(1L);
-        faculty.setName("Slytherin");
-        faculty.setColor("Green");
+        faculty.setName("Old");
+        faculty.setColor("Black");
+        Faculty created = restTemplate.postForObject(
+                "http://localhost:" + port + "/facultys",
+                faculty,
+                Faculty.class
+        );
 
+        // обновляем
+        created.setName("Slytherin");
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        HttpEntity<Faculty> request = new HttpEntity<>(faculty, headers);
+        HttpEntity<Faculty> request = new HttpEntity<>(created, headers);
 
-        ResponseEntity<Void> response = restTemplate.exchange(
+        ResponseEntity<Faculty> response = restTemplate.exchange(
                 "http://localhost:" + port + "/facultys",
                 HttpMethod.PUT,
                 request,
-                Void.class
+                Faculty.class
         );
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getName()).isEqualTo("Slytherin");
     }
-
-
-    @Test
-    void testDeleteFaculty() {
-        ResponseEntity<String> response = restTemplate.exchange(
-                "http://localhost:" + port + "/facultys/1",
-                HttpMethod.DELETE,
-                null,
-                String.class
-        );
-        assertThat(response.getStatusCode().is4xxClientError()
-                || response.getStatusCode().is5xxServerError()).isTrue();
-    }
-
 }

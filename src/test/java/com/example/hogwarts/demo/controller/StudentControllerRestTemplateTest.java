@@ -7,9 +7,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
+import org.springframework.test.context.ActiveProfiles;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
 class StudentControllerRestTemplateTest {
 
     @LocalServerPort
@@ -32,14 +35,14 @@ class StudentControllerRestTemplateTest {
         assertThat(result).isNotNull();
     }
 
-
     @Test
     void testGetStudents() {
-        String result = restTemplate.getForObject(
+        ResponseEntity<String> response = restTemplate.getForEntity(
                 "http://localhost:" + port + "/students",
                 String.class
         );
-        assertThat(result).isNotNull();
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
     }
 
     @Test
@@ -52,15 +55,16 @@ class StudentControllerRestTemplateTest {
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<Student> request = new HttpEntity<>(student, headers);
 
-
-        ResponseEntity<Void> response = restTemplate.exchange(
+        ResponseEntity<Student> response = restTemplate.exchange(
                 "http://localhost:" + port + "/students",
                 HttpMethod.POST,
                 request,
-                Void.class
+                Student.class
         );
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getName()).isEqualTo("Daniel");
+        assertThat(response.getBody().getAge()).isEqualTo(17);
     }
-
-
-
 }
