@@ -18,6 +18,7 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.List;
 
 @RestController
 @RequestMapping("/students")
@@ -69,7 +70,7 @@ public class StudentController {
         return studentService.findByAge(age);
     }
 
-    @GetMapping("/age/{age1}/{age2}")  // ✅ ИСПРАВЛЕНО: добавлены параметры
+    @GetMapping("/age/{age1}/{age2}")
     public Collection<Student> getStudentsByAgeBetween(@PathVariable int age1, @PathVariable int age2) {
         return studentService.findByAgeBetween(age1, age2);
     }
@@ -121,4 +122,20 @@ public class StudentController {
             is.transferTo(os);
         }
     }
+
+    @GetMapping("/count")
+    public long getStudentsCount() {
+        return studentService.getStudentsCount();
+    }
+
+    @GetMapping("/average-age")
+    public Double getAverageAge() {
+        return studentService.getAverageAge();
+    }
+
+    @GetMapping("/last-five")
+    public List<Student> getLastFiveStudents() {
+        return studentService.getLastFiveStudents();
+    }
+
 }
