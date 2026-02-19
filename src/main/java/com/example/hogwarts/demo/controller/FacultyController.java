@@ -65,4 +65,9 @@ public class FacultyController {
         return facultyService.findByNameContainingIgnoreCaseOrColorContainingIgnoreCase(name, color);
     }
 
+    @GetMapping("/longest-faculty")
+    public ResponseEntity<String> getLongestFacultyName() {
+        return ResponseEntity.ok(facultyService.getLongFacultyName());
+    }
+
 }
