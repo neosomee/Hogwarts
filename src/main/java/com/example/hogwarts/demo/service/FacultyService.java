@@ -7,7 +7,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class FacultyService {
@@ -99,5 +101,15 @@ public class FacultyService {
         logger.debug("Результат поиска: {}", faculties);
 
         return faculties;
+    }
+
+    public String getLongFacultyName() {
+        logger.info("Получено длинное название факультета");
+        List<Faculty> faculties = facultyRepository.findAll();
+        return faculties.parallelStream()
+                .map(Faculty::getName)
+                .filter(Objects::nonNull)
+                .max(Comparator.comparingInt(String::length))
+                .orElse(null);
     }
 }
